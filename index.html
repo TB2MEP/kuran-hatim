@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kur'an Hatim" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Kur'an-ı Kerim Hatim Takibi, Çevrimdışı Mushaf ve Mukabele</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #efece4;
+      --text: #1f2421;
+      --text-muted: #5c6660;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #e6f4f1;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --danger: #b91c1c;
+      --border: #dfd9cc;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      --arabic-size: 30px;
+    }
+
+    body.dark {
+      --bg: #121615;
+      --surface: #1b2220;
+      --surface-alt: #242d2a;
+      --text: #e8ecea;
+      --text-muted: #9aa6a0;
+      --primary: #2dd4bf;
+      --primary-hover: #14b8a6;
+      --primary-soft: #16332f;
+      --accent: #fbbf24;
+      --accent-soft: #382c14;
+      --danger: #f87171;
+      --border: #2e3835;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background-color 0.25s, color 0.25s;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e, #065f46);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .offline-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .offline-info {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .offline-info h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .offline-info p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .offline-progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .offline-progress-wrap.visible {
+      display: block;
+    }
+
+    .offline-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #10b981);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .offline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #10b981);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .bookmark-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .bookmark-info h3 {
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+    }
+
+    .bookmark-info p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .bookmark-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="number"], input[type="text"], select {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.dark .btn-primary {
+      color: #0b1412;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .juz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .juz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .juz-card.completed {
+      border-color: var(--primary);
+      background: linear-gradient(to bottom right, var(--surface), var(--primary-soft));
+    }
+
+    .juz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .juz-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .juz-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .juz-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .check-juz-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .juz-card.completed .check-juz-btn {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    body.dark .juz-card.completed .check-juz-btn {
+      color: #0b1412;
+    }
+
+    .juz-progress-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .juz-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pages-drawer {
+      display: none;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .pages-drawer.open {
+      display: grid;
+    }
+
+    .page-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .page-chip.read {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    body.dark .page-chip.read {
+      color: #0b1412;
+    }
+
+    .page-chip.bookmarked {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .page-chip.cached-dot::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .chip-mini-actions {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .reader-toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mukabele-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mukabele-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mukabele-status {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reader-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reader-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mushaf-frame {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mushaf-top-bar {
+      height: 6px;
+      background: linear-gradient(90deg, #0f766e, #d97706, #0f766e);
+    }
+
+    .mushaf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .mushaf-surah-badge {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .mushaf-body {
+      padding: 28px 26px;
+      min-height: 440px;
+    }
+
+    .surah-banner {
+      text-align: center;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 18px 0;
+    }
+
+    .surah-banner h2 {
+      font-family: 'Amiri', serif;
+      font-size: 1.65rem;
+      color: var(--primary);
+    }
+
+    .bismillah {
+      text-align: center;
+      font-family: 'Scheherazade New', 'Amiri', serif;
+      font-size: calc(var(--arabic-size) * 0.95);
+      margin: 14px 0 20px;
+      color: var(--text);
+    }
+
+    .ayah-block {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      transition: background-color 0.25s, border-color 0.25s;
+    }
+
+    .ayah-block:last-child {
+      border-bottom: none;
+    }
+
+    .ayah-block.playing-ayah {
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+
+    .ayah-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .play-ayah-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-top: 8px;
+    }
+
+    .play-ayah-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .ayah-arabic {
+      font-family: 'Scheherazade New', 'Amiri', serif;
+      font-size: var(--arabic-size);
+      line-height: 2.15;
+      text-align: right;
+      direction: rtl;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .ayah-number-ornament {
+      display: inline-block;
+      font-family: 'Amiri', serif;
+      font-size: 0.78em;
+      color: var(--primary);
+      margin: 0 6px;
+      padding: 0 6px;
+      border: 1px solid var(--primary);
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .ayah-translit {
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--accent);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+
+    .ayah-translation {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .ayah-num-tag {
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 6px;
+      font-size: 0.85rem;
+    }
+
+    .mushaf-classic-flow {
+      font-family: 'Scheherazade New', 'Amiri', serif;
+      font-size: var(--arabic-size);
+      line-height: 2.25;
+      text-align: justify;
+      direction: rtl;
+    }
+
+    .classic-ayah-span {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 2px 4px;
+      transition: background-color 0.2s;
+    }
+
+    .classic-ayah-span:hover {
+      background-color: var(--primary-soft);
+    }
+
+    .classic-ayah-span.playing-ayah {
+      background-color: var(--accent-soft);
+    }
+
+    .mushaf-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .source-indicator {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .error-box {
+      text-align: center;
+      padding: 48px 20px;
+    }
+
+    .error-box h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .error-box p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 500px;
+      margin: 0 auto 20px;
+    }
+
+    .error-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .mushaf-body {
+        padding: 18px 14px;
+      }
+      .header-inner {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">ق</div>
+      <div>
+        <h1>Kur'an Hatim Takibi</h1>
+        <span>604 Sayfa Çevrimdışı Mushaf, Okunuş &amp; Mukabele</span>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" id="tabTracker" onclick="switchTab('tracker')">Hatim Takibi</button>
+      <button class="tab-btn" id="tabReader" onclick="switchTab('reader')">Kur'an Oku (Mukabele)</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="installAppBtn" style="display:none; border-color:var(--primary); color:var(--primary);" onclick="promptInstallApp()">Uygulamayı Yükle</button>
+      <button class="icon-btn" onclick="exportBackup()" title="Hatim İlerlemesini Yedekle">Yedekle</button>
+      <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="Yedekten Yükle">Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">Gece Modu</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- OFFLINE DATABASE PANEL -->
+  <div class="offline-panel">
+    <div class="offline-info">
+      <h3>
+        Çevrimdışı Mushaf Veritabanı (IndexedDB)
+        <span class="badge-status" id="offlineCountBadge">0 / 604 Sayfa İndirildi</span>
+      </h3>
+      <p id="offlineStatusDesc">İnternetiniz varken tüm 604 sayfayı (Arapça + Türkçe Okunuş + Diyanet Meali) cihazınıza tek tıkla kaydedip tamamen çevrimdışı okuyabilirsiniz.</p>
+      <div class="offline-progress-wrap" id="offlineProgressWrap">
+        <div class="offline-progress-fill" id="offlineProgressFill"></div>
+      </div>
+    </div>
+    <div class="offline-actions">
+      <button class="btn-primary" id="downloadAllBtn" onclick="startFullOfflineDownload()">Tüm 604 Sayfayı İndir</button>
+      <button class="icon-btn" id="stopDownloadBtn" style="display:none; color:var(--danger);" onclick="stopFullOfflineDownload()">Durdur</button>
+      <button class="icon-btn" id="clearOfflineDbBtn" onclick="clearOfflineDatabase()" title="İndirilen sayfaları temizle">Önbelleği Temizle</button>
+    </div>
+  </div>
+
+  <!-- TRACKER VIEW -->
+  <section id="trackerView" class="view-section active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Genel Hatim İlerlemesi</div>
+        <div class="stat-value" id="statPercent">%0.0</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="statProgressBar"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Okunan Sayfa</div>
+        <div class="stat-value" id="statPages">0 / 604</div>
+        <div class="stat-sub" id="statRemainingPages">604 sayfa kaldı</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tamamlanan Cüz</div>
+        <div class="stat-value" id="statJuz">0 / 30</div>
+        <div class="stat-sub" id="statRemainingJuz">30 cüz kaldı</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Son Okuma Ayracım</div>
+        <div class="stat-value" id="statBookmarkPage">Sayfa 1</div>
+        <div class="stat-sub" id="statBookmarkJuz">1. Cüz</div>
+      </div>
+    </div>
+
+    <!-- Bookmark Bar -->
+    <div class="bookmark-panel">
+      <div class="bookmark-info">
+        <h3>Kaldığım Yer (Ayraç)</h3>
+        <p id="bookmarkNoteDisplay">Henüz özel not eklenmedi. Sayfa 1'den okumaya başlayabilirsiniz.</p>
+      </div>
+      <div class="bookmark-controls">
+        <input type="number" id="bookmarkPageInput" min="1" max="604" value="1" style="width: 90px;" title="Sayfa Numarası" />
+        <input type="text" id="bookmarkNoteInput" placeholder="Not (örn: Bakara 142. ayet)" style="width: 210px;" />
+        <button class="icon-btn" onclick="saveBookmarkFromInputs()">Ayracımı Kaydet</button>
+        <button class="btn-primary" onclick="openReaderAtBookmark()">Kaldığım Yerden Oku</button>
+      </div>
+    </div>
+
+    <!-- Juz Filter & List -->
+    <div class="filter-bar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="toggle-pill active" id="filterAll" onclick="setJuzFilter('all')">Tümü (30)</button>
+        <button class="toggle-pill" id="filterIncomplete" onclick="setJuzFilter('incomplete')">Devam Edenler</button>
+        <button class="toggle-pill" id="filterCompleted" onclick="setJuzFilter('completed')">Tamamlananlar</button>
+      </div>
+      <button class="icon-btn" style="color:var(--danger);" onclick="resetAllProgress()">Tüm İlerlemeyi Sıfırla</button>
+    </div>
+
+    <div class="juz-grid" id="juzGrid"></div>
+  </section>
+
+  <!-- READER VIEW -->
+  <section id="readerView" class="view-section">
+    <div class="reader-toolbar">
+      <div class="reader-nav-group">
+        <button class="icon-btn" onclick="changeReaderPage(-1)">&larr; Önceki Sayfa</button>
+        <select id="surahSelect" onchange="jumpToSurah(this.value)" title="Sure Seçin"></select>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <input type="number" id="readerPageInput" min="1" max="604" value="1" style="width:78px;" onchange="loadMushafPage(parseInt(this.value))" />
+          <span style="font-size:0.85rem; color:var(--text-muted);">/ 604</span>
+        </div>
+        <button class="icon-btn" onclick="changeReaderPage(1)">Sonraki Sayfa &rarr;</button>
+      </div>
+
+      <div class="reader-toggles">
+        <button class="toggle-pill active" id="toggleTranslitBtn" onclick="toggleReaderOption('translit')">Okunuş: Açık</button>
+        <button class="toggle-pill active" id="toggleMealBtn" onclick="toggleReaderOption('meal')">Meal: Açık</button>
+        <button class="icon-btn" onclick="adjustFontSize(-2)" title="Yazıyı Küçült">A-</button>
+        <button class="icon-btn" onclick="adjustFontSize(2)" title="Yazıyı Büyüt">A+</button>
+      </div>
+    </div>
+
+    <!-- MUKABELE AUDIO BAR -->
+    <div class="mukabele-bar">
+      <div class="mukabele-controls">
+        <button class="btn-accent" id="mukabelePlayBtn" onclick="toggleMukabelePlay()">&#9654; Mukabeleyi Başlat</button>
+        <button class="icon-btn" onclick="stopMukabeleAudio()">&#9632; Durdur</button>
+        <select id="reciterSelect" onchange="changeReciter(this.value)" title="Hafız Seçin">
+          <option value="Alafasy_128kbps">Mishary Rashid Alafasy</option>
+          <option value="Husary_128kbps">Mahmoud Khalil Al-Husary</option>
+          <option value="Abdul_Basit_Murattal_192kbps">Abdul Basit (Murattal)</option>
+          <option value="Minshawy_Murattal_128kbps">Mohamed Siddiq Al-Minshawi</option>
+          <option value="MaherAlMuaiqly128kbps">Maher Al-Muaiqly</option>
+        </select>
+        <select id="speedSelect" onchange="changePlaybackSpeed(this.value)" title="Okuma Hızı">
+          <option value="0.75">0.75x Yavaş</option>
+          <option value="1" selected>1.0x Normal</option>
+          <option value="1.25">1.25x Hızlı</option>
+        </select>
+        <button class="toggle-pill active" id="autoNextPageBtn" onclick="toggleAutoNextPage()">Otomatik Sayfa Geçişi: Açık</button>
+      </div>
+      <div class="mukabele-status" id="mukabeleStatusText">
+        Hazır (Dinlemek için Mukabeleyi Başlat'a veya ayet yanındaki Dinle butonuna basın)
+      </div>
+    </div>
+
+    <div class="mushaf-frame">
+      <div class="mushaf-top-bar"></div>
+      <div class="mushaf-header">
+        <span id="readerJuzLabel">1. Cüz</span>
+        <span class="mushaf-surah-badge" id="readerSurahLabel">Fâtiha Suresi</span>
+        <span id="readerPageLabel">Sayfa 1</span>
+      </div>
+
+      <div class="mushaf-body" id="mushafBody"></div>
+
+      <div class="mushaf-footer">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="icon-btn" onclick="setBookmark(state.currentReaderPage)">Bu Sayfaya Ayraç Koy</button>
+          <span class="source-indicator" id="dataSourceLabel">Kaynak: Hazırlanıyor...</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="icon-btn" id="toggleCurrentReadBtn" onclick="togglePageRead(state.currentReaderPage, true)">Sayfayı Okundu İşaretle</button>
+          <button class="btn-primary" onclick="markReadAndNext()">Okundu İşaretle ve Sonraki Sayfaya Geç &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // --- PWA INSTALL & SERVICE WORKER REGISTRATION ---
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('installAppBtn');
+    if (btn) btn.style.display = 'inline-flex';
+  });
+
+  async function promptInstallApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      document.getElementById('installAppBtn').style.display = 'none';
+    }
+    deferredInstallPrompt = null;
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // --- DATA: 30 JUZ DEFINITIONS ---
+  const JUZ_DATA = [
+    { juz: 1, name: "Elif Lâm Mîm", start: 1, end: 21 },
+    { juz: 2, name: "Seyekûlü", start: 22, end: 41 },
+    { juz: 3, name: "Tilke'r-Rusülü", start: 42, end: 61 },
+    { juz: 4, name: "Len Tenâlû", start: 62, end: 81 },
+    { juz: 5, name: "Ve'l-Muhsanâtü", start: 82, end: 101 },
+    { juz: 6, name: "Lâ Yuhibbullâh", start: 102, end: 121 },
+    { juz: 7, name: "Ve İzâ Semiû", start: 122, end: 141 },
+    { juz: 8, name: "Ve Lev Ennenâ", start: 142, end: 161 },
+    { juz: 9, name: "Kâle'l-Meleü", start: 162, end: 181 },
+    { juz: 10, name: "Va'lemû", start: 182, end: 201 },
+    { juz: 11, name: "Ya'tezirûne", start: 202, end: 221 },
+    { juz: 12, name: "Ve Mâ Min Dâbbetin", start: 222, end: 241 },
+    { juz: 13, name: "Ve Mâ Überriü", start: 242, end: 261 },
+    { juz: 14, name: "Rubemâ", start: 262, end: 281 },
+    { juz: 15, name: "Sübhânellezî", start: 282, end: 301 },
+    { juz: 16, name: "Kâle E Lem", start: 302, end: 321 },
+    { juz: 17, name: "İkterabe", start: 322, end: 341 },
+    { juz: 18, name: "Kad Efleha", start: 342, end: 361 },
+    { juz: 19, name: "Ve Kâle'llezîne", start: 362, end: 381 },
+    { juz: 20, name: "E Men Halaka", start: 382, end: 401 },
+    { juz: 21, name: "Ütlü Mâ Ûhiye", start: 402, end: 421 },
+    { juz: 22, name: "Ve Men Yaknüt", start: 422, end: 441 },
+    { juz: 23, name: "Ve Mâ Liye", start: 442, end: 461 },
+    { juz: 24, name: "Fe Men Azlemü", start: 462, end: 481 },
+    { juz: 25, name: "İleyhi Yereddü", start: 482, end: 501 },
+    { juz: 26, name: "Hâ Mîm", start: 502, end: 521 },
+    { juz: 27, name: "Kâle Fe Mâ Hatbüküm", start: 522, end: 541 },
+    { juz: 28, name: "Kad Semiallâhü", start: 542, end: 561 },
+    { juz: 29, name: "Tebârekellezî", start: 562, end: 581 },
+    { juz: 30, name: "Amme", start: 582, end: 604 }
+  ];
+
+  // --- DATA: 114 SURAHS WITH STARTING MUSHAF PAGE ---
+  const SURAHS = [
+    [1,"Fâtiha",1],[2,"Bakara",2],[3,"Âl-i İmrân",50],[4,"Nisâ",77],[5,"Mâide",106],[6,"En'âm",128],
+    [7,"A'râf",151],[8,"Enfâl",177],[9,"Tevbe",187],[10,"Yûnus",208],[11,"Hûd",221],[12,"Yûsuf",235],
+    [13,"Ra'd",249],[14,"İbrâhîm",255],[15,"Hicr",262],[16,"Nahl",267],[17,"İsrâ",282],[18,"Kehf",293],
+    [19,"Meryem",305],[20,"Tâhâ",312],[21,"Enbiyâ",322],[22,"Hac",332],[23,"Mü'minûn",342],[24,"Nûr",350],
+    [25,"Furkân",359],[26,"Şuarâ",367],[27,"Neml",377],[28,"Kasas",385],[29,"Ankebût",396],[30,"Rûm",404],
+    [31,"Lokmân",411],[32,"Secde",415],[33,"Ahzâb",418],[34,"Sebe'",428],[35,"Fâtır",434],[36,"Yâsîn",440],
+    [37,"Sâffât",446],[38,"Sâd",453],[39,"Zümer",458],[40,"Mü'min",467],[41,"Fussilet",477],[42,"Şûrâ",483],
+    [43,"Zuhruf",489],[44,"Duhân",496],[45,"Câsiye",499],[46,"Ahkâf",502],[47,"Muhammed",507],[48,"Fetih",511],
+    [49,"Hucurât",515],[50,"Kâf",518],[51,"Zâriyât",520],[52,"Tûr",523],[53,"Necm",526],[54,"Kamer",528],
+    [55,"Rahmân",531],[56,"Vâkıa",534],[57,"Hadîd",537],[58,"Mücâdele",542],[59,"Haşr",545],[60,"Mümtehine",549],
+    [61,"Saf",551],[62,"Cuma",553],[63,"Münâfikûn",554],[64,"Tegâbün",556],[65,"Talâk",558],[66,"Tahrîm",560],
+    [67,"Mülk",562],[68,"Kalem",564],[69,"Hâkka",566],[70,"Meâric",568],[71,"Nûh",570],[72,"Cin",572],
+    [73,"Müzzemmil",574],[74,"Müddessir",575],[75,"Kıyâme",577],[76,"İnsân",578],[77,"Mürselât",580],[78,"Nebe'",582],
+    [79,"Nâziât",583],[80,"Abese",585],[81,"Tekvîr",586],[82,"İnfitâr",587],[83,"Mutaffifîn",587],[84,"İnşikâk",589],
+    [85,"Bürûc",590],[86,"Târık",591],[87,"A'lâ",591],[88,"Gâşiye",592],[89,"Fecr",593],[90,"Beled",594],
+    [91,"Şems",595],[92,"Leyl",595],[93,"Duhâ",596],[94,"İnşirâh",596],[95,"Tîn",597],[96,"Alak",597],
+    [97,"Kadir",598],[98,"Beyyine",598],[99,"Zilzâl",599],[100,"Âdiyât",599],[101,"Kâria",600],[102,"Tekâsür",600],
+    [103,"Asr",601],[104,"Hümeze",601],[105,"Fîl",601],[106,"Kureyş",602],[107,"Mâûn",602],[108,"Kevser",602],
+    [109,"Kâfirûn",603],[110,"Nasr",603],[111,"Tebbet",603],[112,"İhlâs",604],[113,"Felak",604],[114,"Nâs",604]
+  ];
+
+  const OFFLINE_FATIHA = {
+    source: "Çevrimdışı Yerleşik Örnek (Fâtiha Suresi)",
+    ayahs: [
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 1, arabic: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", translit: "Bismillâhirrahmânirrahîm.", meal: "Rahmân ve Rahîm olan Allah'ın adıyla." },
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 2, arabic: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", translit: "Elhamdü lillâhi rabbil âlemîn.", meal: "Hamd, âlemlerin Rabbi Allah'a mahsustur." },
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 3, arabic: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", translit: "Errahmânirrahîm.", meal: "O, Rahmân'dır ve Rahîm'dir." },
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 4, arabic: "مَٰلِكِ يَوْمِ ٱلدِّينِ", translit: "Mâliki yevmiddîn.", meal: "Din (hesap) gününün sahibidir." },
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 5, arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", translit: "İyyâke na'büdü ve iyyâke nestaîn.", meal: "(Rabbimiz!) Ancak sana kulluk eder ve yalnız senden yardım dileriz." },
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 6, arabic: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", translit: "İhdinas sırâtal müstakîm.", meal: "Bizi dosdoğru yola ilet." },
+      { surahNum: 1, surahName: "Fâtiha Suresi", numInSurah: 7, arabic: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", translit: "Sırâtallezîne en'amte aleyhim ğayril mağdûbi aleyhim ve leddâllîn.", meal: "Kendilerine nimet verdiklerinin yoluna; gazaba uğrayanların ve sapmışların yoluna değil." }
+    ]
+  };
+
+  // --- INDEXEDDB OFFLINE STORAGE MANAGER ---
+  const DB_NAME = "KuranMushafOfflineDB";
+  const DB_VERSION = 1;
+  const STORE_NAME = "mushafPages";
+  let dbInstance = null;
+  let cachedPageNumbers = new Set();
+  let isBulkDownloading = false;
+  let abortBulkDownload = false;
+
+  function openOfflineDB() {
+    return new Promise((resolve, reject) => {
+      if (dbInstance) return resolve(dbInstance);
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "page" });
+        }
+      };
+      req.onsuccess = (e) => {
+        dbInstance = e.target.result;
+        resolve(dbInstance);
+      };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  async function savePageToIDB(pageNum, pageData) {
+    try {
+      const db = await openOfflineDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.put({
+          page: pageNum,
+          ayahs: pageData.ayahs,
+          source: pageData.source,
+          savedAt: Date.now()
+        });
+        tx.oncomplete = () => {
+          cachedPageNumbers.add(pageNum);
+          updateOfflineBadgeUI();
+          resolve(true);
+        };
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function getPageFromIDB(pageNum) {
+    try {
+      const db = await openOfflineDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(pageNum);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function refreshCachedPageKeys() {
+    try {
+      const db = await openOfflineDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAllKeys();
+        req.onsuccess = () => {
+          cachedPageNumbers = new Set(req.result || []);
+          updateOfflineBadgeUI();
+          resolve(cachedPageNumbers);
+        };
+        req.onerror = () => resolve(cachedPageNumbers);
+      });
+    } catch (e) {
+      return cachedPageNumbers;
+    }
+  }
+
+  async function clearOfflineDatabase() {
+    if (!confirm("Cihazınıza indirilen tüm çevrimdışı Mushaf sayfaları silinecek (hatim ilerlemeniz korunur). Onaylıyor musunuz?")) return;
+    try {
+      const db = await openOfflineDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => {
+        cachedPageNumbers.clear();
+        Object.keys(pageCache).forEach(k => delete pageCache[k]);
+        updateOfflineBadgeUI();
+        renderTracker();
+        document.getElementById('offlineStatusDesc').textContent = "Çevrimdışı önbellek temizlendi. Dilediğiniz zaman tekrar indirebilirsiniz.";
+      };
+    } catch (e) {
+      alert("Önbellek temizlenirken bir hata oluştu.");
+    }
+  }
+
+  function updateOfflineBadgeUI() {
+    const count = cachedPageNumbers.size;
+    const badge = document.getElementById('offlineCountBadge');
+    badge.textContent = `${count} / 604 Sayfa İndirildi`;
+    if (count === 604 && !isBulkDownloading) {
+      document.getElementById('offlineStatusDesc').textContent = "Tüm 604 sayfa cihazınıza kaydedildi. İnternet bağlantısı olmadan tam çevrimdışı okuyabilirsiniz.";
+      document.getElementById('downloadAllBtn').textContent = "Tamamı İndirildi (Güncelle)";
+    }
+  }
+
+  // --- BULK OFFLINE DOWNLOADER ---
+  async function startFullOfflineDownload() {
+    if (isBulkDownloading) return;
+    isBulkDownloading = true;
+    abortBulkDownload = false;
+
+    const dlBtn = document.getElementById('downloadAllBtn');
+    const stopBtn = document.getElementById('stopDownloadBtn');
+    const progWrap = document.getElementById('offlineProgressWrap');
+    const progFill = document.getElementById('offlineProgressFill');
+    const descEl = document.getElementById('offlineStatusDesc');
+
+    dlBtn.disabled = true;
+    stopBtn.style.display = "inline-flex";
+    progWrap.classList.add('visible');
+
+    await refreshCachedPageKeys();
+
+    descEl.textContent = "Toplu veri paketi sunucudan alınıyor (Arapça Uthmani + Türkçe Okunuş + Diyanet Meali)...";
+    progFill.style.width = "15%";
+
+    let bulkSuccess = false;
+    try {
+      const [arRes, trRes, mealRes] = await Promise.all([
+        fetchWithTimeout("https://api.alquran.cloud/v1/quran/quran-uthmani", 20000),
+        fetchWithTimeout("https://api.alquran.cloud/v1/quran/tr.transliteration", 20000),
+        fetchWithTimeout("https://api.alquran.cloud/v1/quran/tr.diyanet", 20000)
+      ]);
+
+      if (arRes.ok && trRes.ok && mealRes.ok) {
+        progFill.style.width = "55%";
+        descEl.textContent = "Veriler işleniyor ve 604 sayfa IndexedDB veritabanına yazılıyor...";
+
+        const [arJson, trJson, mealJson] = await Promise.all([
+          arRes.json(),
+          trRes.json(),
+          mealRes.json()
+        ]);
+
+        if (arJson.code === 200 && trJson.code === 200 && mealJson.code === 200) {
+          const pagesMap = {};
+          for (let p = 1; p <= 604; p++) pagesMap[p] = [];
+
+          const arSurahs = arJson.data.surahs;
+          const trSurahs = trJson.data.surahs;
+          const mealSurahs = mealJson.data.surahs;
+
+          for (let sIdx = 0; sIdx < arSurahs.length; sIdx++) {
+            const sAr = arSurahs[sIdx];
+            const sTr = trSurahs[sIdx];
+            const sMeal = mealSurahs[sIdx];
+            const trName = getTurkishSurahName(sAr.number);
+
+            for (let aIdx = 0; aIdx < sAr.ayahs.length; aIdx++) {
+              const a = sAr.ayahs[aIdx];
+              const pNum = a.page;
+              if (pagesMap[pNum]) {
+                pagesMap[pNum].push({
+                  surahNum: sAr.number,
+                  surahName: trName,
+                  numInSurah: a.numberInSurah,
+                  arabic: a.text,
+                  translit: normalizeToTurkishPhonetic(sTr?.ayahs[aIdx]?.text || arabicToTurkishFallback(a.text)),
+                  meal: sMeal?.ayahs[aIdx]?.text || ""
+                });
+              }
+            }
+          }
+
+          const db = await openOfflineDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            for (let p = 1; p <= 604; p++) {
+              const record = {
+                page: p,
+                ayahs: pagesMap[p],
+                source: "Çevrimdışı IndexedDB (Uthmani + Türkçe Okunuş + Diyanet Meali)",
+                savedAt: Date.now()
+              };
+              store.put(record);
+              pageCache[p] = record;
+              cachedPageNumbers.add(p);
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+
+          progFill.style.width = "100%";
+          bulkSuccess = true;
+        }
+      }
+    } catch (err) {
+      console.warn("Toplu paket indirme başarısız, sayfa sayfa indirmeye geçiliyor:", err);
+    }
+
+    if (!bulkSuccess) {
+      for (let p = 1; p <= 604; p++) {
+        if (abortBulkDownload) break;
+        if (cachedPageNumbers.has(p)) {
+          progFill.style.width = `${Math.round((p / 604) * 100)}%`;
+          continue;
+        }
+        descEl.textContent = `Sayfa ${p} / 604 indiriliyor...`;
+        const data = await fetchPageFromNetwork(p);
+        if (data) {
+          await savePageToIDB(p, {
+            ayahs: data.ayahs,
+            source: "Çevrimdışı IndexedDB (Uthmani + Türkçe Okunuş + Diyanet Meali)"
+          });
+        }
+        progFill.style.width = `${Math.round((p / 604) * 100)}%`;
+      }
+    }
+
+    isBulkDownloading = false;
+    dlBtn.disabled = false;
+    stopBtn.style.display = "none";
+    await refreshCachedPageKeys();
+    renderTracker();
+
+    if (abortBulkDownload) {
+      descEl.textContent = `İndirme durduruldu. Şu ana kadar ${cachedPageNumbers.size} sayfa çevrimdışı kaydedildi.`;
+    } else if (cachedPageNumbers.size === 604) {
+      descEl.textContent = "Tamamlandı! 604 sayfanın tamamı cihazınıza kaydedildi. İnternet olmadan okuyabilirsiniz.";
+    } else {
+      descEl.textContent = `${cachedPageNumbers.size} / 604 sayfa kaydedildi. Eksik kalan sayfalar için tekrar deneyebilirsiniz.`;
+    }
+  }
+
+  function stopFullOfflineDownload() {
+    abortBulkDownload = true;
+  }
+
+  // --- STATE ---
+  const STORAGE_KEY = "kuran_hatim_v5_mukabele_state";
+  let state = {
+    readPages: [],
+    bookmarkPage: 1,
+    bookmarkNote: "",
+    currentReaderPage: 1,
+    showTranslit: true,
+    showMeal: true,
+    darkMode: false,
+    arabicSize: 30,
+    juzFilter: "all",
+    reciter: "Alafasy_128kbps",
+    playbackSpeed: 1,
+    autoNextPage: true
+  };
+
+  const pageCache = {};
+  let cdnFullDataCache = null;
+
+  // --- MUKABELE AUDIO PLAYER STATE ---
+  const audioPlayer = new Audio();
+  let isMukabelePlaying = false;
+  let currentAyahIndex = -1;
+  let currentRenderedAyahs = [];
+
+  audioPlayer.addEventListener('ended', () => {
+    if (!isMukabelePlaying) return;
+    playAyahAtIndex(currentAyahIndex + 1);
+  });
+
+  audioPlayer.addEventListener('error', () => {
+    if (!isMukabelePlaying) return;
+    document.getElementById('mukabeleStatusText').textContent = "Ses dosyası yüklenemedi (internet bağlantınızı veya hafız seçimini kontrol edin).";
+    isMukabelePlaying = false;
+    updateMukabeleButtons();
+  });
+
+  function pad3(n) {
+    return String(n).padStart(3, '0');
+  }
+
+  function buildAudioUrl(surahNum, ayahNum) {
+    return `https://everyayah.com/data/${state.reciter}/${pad3(surahNum)}${pad3(ayahNum)}.mp3`;
+  }
+
+  function toggleMukabelePlay() {
+    if (isMukabelePlaying) {
+      audioPlayer.pause();
+      isMukabelePlaying = false;
+      updateMukabeleButtons();
+      document.getElementById('mukabeleStatusText').textContent = "Duraklatıldı.";
+    } else {
+      if (!currentRenderedAyahs || currentRenderedAyahs.length === 0) return;
+      isMukabelePlaying = true;
+      updateMukabeleButtons();
+      if (currentAyahIndex >= 0 && currentAyahIndex < currentRenderedAyahs.length && audioPlayer.src) {
+        audioPlayer.playbackRate = state.playbackSpeed;
+        audioPlayer.play().catch(() => {});
+        const a = currentRenderedAyahs[currentAyahIndex];
+        document.getElementById('mukabeleStatusText').textContent = `Okunuyor: ${a.surahName}, ${a.numInSurah}. Ayet`;
+      } else {
+        playAyahAtIndex(0);
+      }
+    }
+  }
+
+  function playSingleAyah(index) {
+    if (!currentRenderedAyahs || !currentRenderedAyahs[index]) return;
+    isMukabelePlaying = true;
+    updateMukabeleButtons();
+    playAyahAtIndex(index);
+  }
+
+  async function playAyahAtIndex(index) {
+    if (!isMukabelePlaying) return;
+
+    if (index >= currentRenderedAyahs.length) {
+      clearAyahHighlight();
+      if (state.autoNextPage && state.currentReaderPage < 604) {
+        const readSet = new Set(state.readPages);
+        readSet.add(state.currentReaderPage);
+        state.readPages = Array.from(readSet).sort((a, b) => a - b);
+
+        const nextPage = state.currentReaderPage + 1;
+        state.bookmarkPage = nextPage;
+        saveState();
+
+        document.getElementById('mukabeleStatusText').textContent = `Sayfa tamamlandı, Sayfa ${nextPage}'e geçiliyor...`;
+        await loadMushafPage(nextPage, true);
+      } else {
+        isMukabelePlaying = false;
+        currentAyahIndex = -1;
+        updateMukabeleButtons();
+        document.getElementById('mukabeleStatusText').textContent = "Sayfa tilaveti tamamlandı.";
+      }
+      return;
+    }
+
+    currentAyahIndex = index;
+    const ayah = currentRenderedAyahs[index];
+    highlightCurrentAyah(index);
+
+    const url = buildAudioUrl(ayah.surahNum, ayah.numInSurah);
+    document.getElementById('mukabeleStatusText').textContent = `Okunuyor: ${ayah.surahName}, ${ayah.numInSurah}. Ayet`;
+
+    audioPlayer.src = url;
+    audioPlayer.playbackRate = state.playbackSpeed;
+    audioPlayer.play().catch(() => {
+      isMukabelePlaying = false;
+      updateMukabeleButtons();
+      document.getElementById('mukabeleStatusText').textContent = "Ses başlatılamadı (tarayıcı izni veya bağlantı sorunu).";
+    });
+
+    if (index + 1 < currentRenderedAyahs.length) {
+      const nextA = currentRenderedAyahs[index + 1];
+      const preloadAudio = new Audio();
+      preloadAudio.preload = "auto";
+      preloadAudio.src = buildAudioUrl(nextA.surahNum, nextA.numInSurah);
+    }
+  }
+
+  function stopMukabeleAudio() {
+    isMukabelePlaying = false;
+    audioPlayer.pause();
+    audioPlayer.currentTime = 0;
+    currentAyahIndex = -1;
+    clearAyahHighlight();
+    updateMukabeleButtons();
+    document.getElementById('mukabeleStatusText').textContent = "Durduruldu.";
+  }
+
+  function changeReciter(reciterId) {
+    state.reciter = reciterId;
+    saveState();
+    if (isMukabelePlaying && currentAyahIndex >= 0) {
+      playAyahAtIndex(currentAyahIndex);
+    }
+  }
+
+  function changePlaybackSpeed(speed) {
+    state.playbackSpeed = parseFloat(speed) || 1;
+    audioPlayer.playbackRate = state.playbackSpeed;
+    saveState();
+  }
+
+  function toggleAutoNextPage() {
+    state.autoNextPage = !state.autoNextPage;
+    saveState();
+    updateMukabeleButtons();
+  }
+
+  function updateMukabeleButtons() {
+    const playBtn = document.getElementById('mukabelePlayBtn');
+    const autoBtn = document.getElementById('autoNextPageBtn');
+    playBtn.innerHTML = isMukabelePlaying ? "&#10074;&#10074; Duraklat" : "&#9654; Mukabeleyi Başlat";
+    autoBtn.classList.toggle('active', state.autoNextPage);
+    autoBtn.textContent = `Otomatik Sayfa Geçişi: ${state.autoNextPage ? 'Açık' : 'Kapalı'}`;
+  }
+
+  function highlightCurrentAyah(index) {
+    clearAyahHighlight();
+    const el = document.getElementById(`ayah-item-${index}`);
+    if (el) {
+      el.classList.add('playing-ayah');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function clearAyahHighlight() {
+    document.querySelectorAll('.playing-ayah').forEach(el => el.classList.remove('playing-ayah'));
+  }
+
+  // --- INIT ---
+  async function init() {
+    loadState();
+    populateSurahDropdown();
+    applyTheme();
+    document.documentElement.style.setProperty('--arabic-size', state.arabicSize + 'px');
+    document.getElementById('reciterSelect').value = state.reciter;
+    document.getElementById('speedSelect').value = String(state.playbackSpeed);
+    updateReaderToggleUI();
+    updateMukabeleButtons();
+    await refreshCachedPageKeys();
+    renderTracker();
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        state = { ...state, ...JSON.parse(saved) };
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // --- NAVIGATION ---
+  function switchTab(tab) {
+    document.getElementById('tabTracker').classList.toggle('active', tab === 'tracker');
+    document.getElementById('tabReader').classList.toggle('active', tab === 'reader');
+    document.getElementById('trackerView').classList.toggle('active', tab === 'tracker');
+    document.getElementById('readerView').classList.toggle('active', tab === 'reader');
+
+    if (tab === 'reader') {
+      loadMushafPage(state.currentReaderPage || state.bookmarkPage || 1);
+    } else {
+      stopMukabeleAudio();
+      renderTracker();
+    }
+  }
+
+  function toggleTheme() {
+    state.darkMode = !state.darkMode;
+    saveState();
+    applyTheme();
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('dark', state.darkMode);
+    document.getElementById('themeBtn').textContent = state.darkMode ? "Gündüz Modu" : "Gece Modu";
+  }
+
+  // --- TRACKER LOGIC ---
+  function getJuzForPage(page) {
+    const found = JUZ_DATA.find(j => page >= j.start && page <= j.end);
+    return found ? found : JUZ_DATA[0];
+  }
+
+  function setJuzFilter(filter) {
+    state.juzFilter = filter;
+    document.getElementById('filterAll').classList.toggle('active', filter === 'all');
+    document.getElementById('filterIncomplete').classList.toggle('active', filter === 'incomplete');
+    document.getElementById('filterCompleted').classList.toggle('active', filter === 'completed');
+    renderTracker();
+  }
+
+  function renderTracker() {
+    const readSet = new Set(state.readPages);
+    const totalRead = readSet.size;
+    const pct = ((totalRead / 604) * 100).toFixed(1);
+
+    let completedJuzCount = 0;
+    JUZ_DATA.forEach(j => {
+      let allRead = true;
+      for (let p = j.start; p <= j.end; p++) {
+        if (!readSet.has(p)) { allRead = false; break; }
+      }
+      if (allRead) completedJuzCount++;
+    });
+
+    document.getElementById('statPercent').textContent = `%${pct}`;
+    document.getElementById('statProgressBar').style.width = `${pct}%`;
+    document.getElementById('statPages').textContent = `${totalRead} / 604`;
+    document.getElementById('statRemainingPages').textContent = `${604 - totalRead} sayfa kaldı`;
+    document.getElementById('statJuz').textContent = `${completedJuzCount} / 30`;
+    document.getElementById('statRemainingJuz').textContent = `${30 - completedJuzCount} cüz kaldı`;
+
+    const bmJuz = getJuzForPage(state.bookmarkPage);
+    document.getElementById('statBookmarkPage').textContent = `Sayfa ${state.bookmarkPage}`;
+    document.getElementById('statBookmarkJuz').textContent = `${bmJuz.juz}. Cüz (${bmJuz.name})`;
+    document.getElementById('bookmarkPageInput').value = state.bookmarkPage;
+    document.getElementById('bookmarkNoteInput').value = state.bookmarkNote || "";
+    document.getElementById('bookmarkNoteDisplay').textContent = state.bookmarkNote
+      ? `Sayfa ${state.bookmarkPage} (${bmJuz.juz}. Cüz) — Not: "${state.bookmarkNote}"`
+      : `Kayıtlı ayraç: Sayfa ${state.bookmarkPage} (${bmJuz.juz}. Cüz - ${bmJuz.name})`;
+
+    const grid = document.getElementById('juzGrid');
+    grid.innerHTML = "";
+
+    JUZ_DATA.forEach(j => {
+      const totalInJuz = j.end - j.start + 1;
+      let readInJuz = 0;
+      for (let p = j.start; p <= j.end; p++) {
+        if (readSet.has(p)) readInJuz++;
+      }
+      const isCompleted = readInJuz === totalInJuz;
+
+      if (state.juzFilter === 'completed' && !isCompleted) return;
+      if (state.juzFilter === 'incomplete' && isCompleted) return;
+
+      const juzPct = Math.round((readInJuz / totalInJuz) * 100);
+      const card = document.createElement('div');
+      card.className = `juz-card ${isCompleted ? 'completed' : ''}`;
+
+      let pagesHtml = '';
+      for (let p = j.start; p <= j.end; p++) {
+        const isRead = readSet.has(p);
+        const isBm = state.bookmarkPage === p;
+        const isCached = cachedPageNumbers.has(p);
+        pagesHtml += `
+          <div class="page-chip ${isRead ? 'read' : ''} ${isBm ? 'bookmarked' : ''} ${isCached ? 'cached-dot' : ''}" onclick="togglePageRead(${p})" title="${isCached ? 'Çevrimdışı hazır' : 'Henüz önbellekte değil'}">
+            <div>${p}</div>
+            <div class="chip-mini-actions">
+              <span title="Oku / Dinle" onclick="event.stopPropagation(); openReaderAtPage(${p})">Oku</span>
+              <span>|</span>
+              <span title="Ayraç Koy" onclick="event.stopPropagation(); setBookmark(${p})">Ayraç</span>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="juz-header">
+          <div>
+            <div class="juz-title">${j.juz}. Cüz — ${j.name}</div>
+            <div class="juz-meta">Sayfa ${j.start} - ${j.end} (${totalInJuz} sayfa)</div>
+          </div>
+          <div class="juz-actions">
+            <button class="check-juz-btn" onclick="toggleJuz(${j.juz})" title="Tüm Cüzü Tamamlandı İşaretle">✓</button>
+          </div>
+        </div>
+        <div class="juz-progress-text">
+          <span>${readInJuz} / ${totalInJuz} sayfa okundu</span>
+          <span>%${juzPct}</span>
+        </div>
+        <div class="progress-bar-wrap" style="height:7px; margin-top:2px;">
+          <div class="progress-bar-fill" style="width:${juzPct}%"></div>
+        </div>
+        <div class="juz-card-footer">
+          <button class="link-btn" onclick="toggleDrawer(${j.juz})">Sayfa Bazlı Takip (${j.start}-${j.end})</button>
+          <button class="btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="openReaderAtPage(${j.start})">Oku</button>
+        </div>
+        <div class="pages-drawer" id="drawer-${j.juz}">
+          ${pagesHtml}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function toggleDrawer(juzNum) {
+    const el = document.getElementById(`drawer-${juzNum}`);
+    if (el) el.classList.toggle('open');
+  }
+
+  function toggleJuz(juzNum) {
+    const j = JUZ_DATA.find(item => item.juz === juzNum);
+    if (!j) return;
+    const readSet = new Set(state.readPages);
+    let allRead = true;
+    for (let p = j.start; p <= j.end; p++) {
+      if (!readSet.has(p)) { allRead = false; break; }
+    }
+    for (let p = j.start; p <= j.end; p++) {
+      if (allRead) readSet.delete(p);
+      else readSet.add(p);
+    }
+    state.readPages = Array.from(readSet).sort((a, b) => a - b);
+    saveState();
+    renderTracker();
+  }
+
+  function togglePageRead(page, fromReader = false) {
+    const readSet = new Set(state.readPages);
+    if (readSet.has(page)) readSet.delete(page);
+    else readSet.add(page);
+    state.readPages = Array.from(readSet).sort((a, b) => a - b);
+    saveState();
+    if (fromReader) updateReaderFooterButton();
+    else renderTracker();
+  }
+
+  function setBookmark(page, note = null) {
+    const validPage = Math.max(1, Math.min(604, parseInt(page) || 1));
+    state.bookmarkPage = validPage;
+    if (note !== null) state.bookmarkNote = note;
+    saveState();
+    renderTracker();
+    if (document.getElementById('readerView').classList.contains('active')) {
+      document.getElementById('dataSourceLabel').textContent = `Ayraç Sayfa ${validPage} olarak kaydedildi.`;
+    }
+  }
+
+  function saveBookmarkFromInputs() {
+    const p = parseInt(document.getElementById('bookmarkPageInput').value) || 1;
+    const n = document.getElementById('bookmarkNoteInput').value.trim();
+    setBookmark(p, n);
+  }
+
+  function openReaderAtBookmark() {
+    openReaderAtPage(state.bookmarkPage || 1);
+  }
+
+  function openReaderAtPage(page) {
+    state.currentReaderPage = Math.max(1, Math.min(604, parseInt(page) || 1));
+    saveState();
+    switchTab('reader');
+  }
+
+  function resetAllProgress() {
+    if (!confirm("Tüm hatim okuma kayıtlarınız sıfırlanacak (indirilen çevrimdışı Mushaf verisi silinmez). Emin misiniz?")) return;
+    state.readPages = [];
+    state.bookmarkPage = 1;
+    state.bookmarkNote = "";
+    saveState();
+    renderTracker();
+  }
+
+  // --- BACKUP & RESTORE ---
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `kuran_hatim_yedek_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported.readPages)) {
+          state = { ...state, ...imported };
+          saveState();
+          renderTracker();
+          alert("Yedek başarıyla geri yüklendi!");
+        } else {
+          alert("Geçersiz yedek dosyası.");
+        }
+      } catch (err) {
+        alert("Dosya okunurken hata oluştu.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // --- READER CONTROLS ---
+  function populateSurahDropdown() {
+    const sel = document.getElementById('surahSelect');
+    sel.innerHTML = SURAHS.map(s => `<option value="${s[2]}">${s[0]}. ${s[1]} (S. ${s[2]})</option>`).join('');
+  }
+
+  function jumpToSurah(startPage) {
+    loadMushafPage(parseInt(startPage), false);
+  }
+
+  function changeReaderPage(delta) {
+    const next = Math.max(1, Math.min(604, state.currentReaderPage + delta));
+    loadMushafPage(next, false);
+  }
+
+  function toggleReaderOption(opt) {
+    if (opt === 'translit') state.showTranslit = !state.showTranslit;
+    if (opt === 'meal') state.showMeal = !state.showMeal;
+    saveState();
+    updateReaderToggleUI();
+    if (pageCache[state.currentReaderPage]) {
+      renderMushafContent(state.currentReaderPage, pageCache[state.currentReaderPage]);
+      if (isMukabelePlaying && currentAyahIndex >= 0) {
+        highlightCurrentAyah(currentAyahIndex);
+      }
+    }
+  }
+
+  function updateReaderToggleUI() {
+    const tBtn = document.getElementById('toggleTranslitBtn');
+    const mBtn = document.getElementById('toggleMealBtn');
+    tBtn.classList.toggle('active', state.showTranslit);
+    tBtn.textContent = `Okunuş: ${state.showTranslit ? 'Açık' : 'Kapalı'}`;
+    mBtn.classList.toggle('active', state.showMeal);
+    mBtn.textContent = `Meal: ${state.showMeal ? 'Açık' : 'Kapalı'}`;
+  }
+
+  function adjustFontSize(delta) {
+    state.arabicSize = Math.max(20, Math.min(48, state.arabicSize + delta));
+    document.documentElement.style.setProperty('--arabic-size', state.arabicSize + 'px');
+    saveState();
+  }
+
+  function updateReaderFooterButton() {
+    const isRead = state.readPages.includes(state.currentReaderPage);
+    const btn = document.getElementById('toggleCurrentReadBtn');
+    btn.textContent = isRead ? "✓ Sayfa Okundu İşaretli" : "Sayfayı Okundu İşaretle";
+    btn.style.borderColor = isRead ? "var(--primary)" : "var(--border)";
+    btn.style.color = isRead ? "var(--primary)" : "var(--text)";
+  }
+
+  function markReadAndNext() {
+    const readSet = new Set(state.readPages);
+    readSet.add(state.currentReaderPage);
+    state.readPages = Array.from(readSet).sort((a, b) => a - b);
+
+    const nextPage = state.currentReaderPage < 604 ? state.currentReaderPage + 1 : 604;
+    state.bookmarkPage = nextPage;
+    saveState();
+    loadMushafPage(nextPage, false);
+  }
+
+  // --- TURKISH PHONETIC CONVERTER ---
+  function normalizeToTurkishPhonetic(text) {
+    if (!text) return "";
+    return text
+      .replace(/sh/gi, m => m[0] === 'S' ? 'Ş' : 'ş')
+      .replace(/ch/gi, m => m[0] === 'C' ? 'Ç' : 'ç')
+      .replace(/gh/gi, m => m[0] === 'G' ? 'Ğ' : 'ğ')
+      .replace(/kh/gi, m => m[0] === 'K' ? 'H' : 'h')
+      .replace(/th/gi, m => m[0] === 'T' ? 'S' : 's')
+      .replace(/dh/gi, m => m[0] === 'D' ? 'Z' : 'z')
+      .replace(/aa/gi, 'â')
+      .replace(/ee/gi, 'î')
+      .replace(/oo/gi, 'û')
+      .replace(/w/gi, m => m === 'W' ? 'V' : 'v')
+      .replace(/q/gi, m => m === 'Q' ? 'K' : 'k');
+  }
+
+  function arabicToTurkishFallback(ar) {
+    const map = {
+      'ا':'a','أ':'e','إ':'i','آ':'â','ب':'b','ت':'t','ث':'s','ج':'c','ح':'h','خ':'h',
+      'د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'ş','ص':'s','ض':'d','ط':'t','ظ':'z',
+      'ع':"'",'غ':'ğ','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'v',
+      'ي':'y','ى':'â','ة':'e','ء':"'",'ٱ':'',
+      'َ':'e','ِ':'i','ُ':'ü','ً':'en','ٍ':'in','ٌ':'ün','ْ':'','ّ':''
+    };
+    let out = '';
+    for (let i = 0; i < ar.length; i++) {
+      const ch = ar[i];
+      if (map[ch] !== undefined) out += map[ch];
+      else if (ch === ' ') out += ' ';
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  // --- NETWORK FETCHER ---
+  async function fetchPageFromNetwork(page) {
+    try {
+      const res = await fetchWithTimeout(`https://api.alquran.cloud/v1/page/${page}/editions/quran-uthmani,tr.transliteration,tr.diyanet`, 6000);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.code === 200 && json.data && json.data.length >= 3) {
+          const arAyahs = json.data[0].ayahs;
+          const trAyahs = json.data[1].ayahs;
+          const mealAyahs = json.data[2].ayahs;
+          return {
+            source: "AlQuran Cloud (Çevrimiçi & Önbelleğe Kaydedildi)",
+            ayahs: arAyahs.map((a, idx) => ({
+              surahNum: a.surah.number,
+              surahName: getTurkishSurahName(a.surah.number),
+              numInSurah: a.numberInSurah,
+              arabic: a.text,
+              translit: normalizeToTurkishPhonetic(trAyahs[idx]?.text || arabicToTurkishFallback(a.text)),
+              meal: mealAyahs[idx]?.text || ""
+            }))
+          };
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const res = await fetchWithTimeout(`https://api.quran.com/api/v4/verses/by_page/${page}?language=tr&words=false&translations=77&fields=text_uthmani`, 6000);
+      if (res.ok) {
+        const json = await res.json();
+        if (json.verses && json.verses.length > 0) {
+          return {
+            source: "Quran.com v4 API (Çevrimiçi & Önbelleğe Kaydedildi)",
+            ayahs: json.verses.map(v => {
+              const [sNum, aNum] = v.verse_key.split(':').map(Number);
+              const rawMeal = (v.translations && v.translations[0]) ? v.translations[0].text.replace(/<[^>]*>/g, '') : '';
+              return {
+                surahNum: sNum,
+                surahName: getTurkishSurahName(sNum),
+                numInSurah: aNum,
+                arabic: v.text_uthmani,
+                translit: arabicToTurkishFallback(v.text_uthmani),
+                meal: rawMeal
+              };
+            })
+          };
+        }
+      }
+    } catch (e) {}
+
+    try {
+      if (!cdnFullDataCache) {
+        const [arRes, mealRes] = await Promise.all([
+          fetchWithTimeout("https://cdn.jsdelivr.net/npm/quran-json@3.1.2/dist/quran.json", 8000),
+          fetchWithTimeout("https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/tur-diyanetisleri.json", 8000).catch(() => null)
+        ]);
+        if (arRes && arRes.ok) {
+          const arJson = await arRes.json();
+          const mealJson = mealRes && mealRes.ok ? await mealRes.json() : null;
+          cdnFullDataCache = { arJson, mealJson };
+        }
+      }
+      if (cdnFullDataCache) {
+        const parsed = extractPageFromStaticCdn(page, cdnFullDataCache);
+        if (parsed && parsed.ayahs.length > 0) return parsed;
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  // --- OFFLINE-FIRST MUSHAF PAGE LOADER ---
+  async function loadMushafPage(pageNum, continueMukabele = false) {
+    if (!continueMukabele && isMukabelePlaying) {
+      stopMukabeleAudio();
+    }
+
+    const page = Math.max(1, Math.min(604, parseInt(pageNum) || 1));
+    state.currentReaderPage = page;
+    saveState();
+
+    document.getElementById('readerPageInput').value = page;
+    document.getElementById('readerPageLabel').textContent = `Sayfa ${page}`;
+    const juzObj = getJuzForPage(page);
+    document.getElementById('readerJuzLabel').textContent = `${juzObj.juz}. Cüz (${juzObj.name})`;
+    updateReaderFooterButton();
+
+    let matchedSurah = SURAHS[0];
+    for (let i = 0; i < SURAHS.length; i++) {
+      if (SURAHS[i][2] <= page) matchedSurah = SURAHS[i];
+      else break;
+    }
+    document.getElementById('surahSelect').value = matchedSurah[2];
+    document.getElementById('readerSurahLabel').textContent = `${matchedSurah[1]} Suresi`;
+
+    if (pageCache[page]) {
+      renderMushafContent(page, pageCache[page]);
+      prefetchNextPage(page + 1);
+      if (continueMukabele && isMukabelePlaying) playAyahAtIndex(0);
+      return;
+    }
+
+    const idbRecord = await getPageFromIDB(page);
+    if (idbRecord && Array.isArray(idbRecord.ayahs) && idbRecord.ayahs.length > 0) {
+      const offlineData = {
+        source: "Çevrimdışı IndexedDB (Yerel Cihaz Belleği)",
+        ayahs: idbRecord.ayahs
+      };
+      pageCache[page] = offlineData;
+      renderMushafContent(page, offlineData);
+      prefetchNextPage(page + 1);
+      if (continueMukabele && isMukabelePlaying) playAyahAtIndex(0);
+      return;
+    }
+
+    const bodyEl = document.getElementById('mushafBody');
+    bodyEl.innerHTML = `<div class="error-box"><p>Sayfa ${page} yükleniyor...</p></div>`;
+    document.getElementById('dataSourceLabel').textContent = "Kaynak: Sunucuya bağlanılıyor...";
+
+    const networkData = await fetchPageFromNetwork(page);
+    if (networkData) {
+      pageCache[page] = networkData;
+      await savePageToIDB(page, {
+        ayahs: networkData.ayahs,
+        source: "Çevrimdışı IndexedDB (Yerel Cihaz Belleği)"
+      });
+      renderMushafContent(page, networkData);
+      prefetchNextPage(page + 1);
+      if (continueMukabele && isMukabelePlaying) playAyahAtIndex(0);
+      return;
+    }
+
+    currentRenderedAyahs = [];
+    document.getElementById('dataSourceLabel').textContent = "Kaynak: Çevrimdışı (Bu sayfa henüz indirilmemiş)";
+    bodyEl.innerHTML = `
+      <div class="error-box">
+        <h3>Sayfa ${page} Çevrimdışı Bellekte Bulunamadı</h3>
+        <p>Şu anda internet bağlantınız kapalı veya dış sunuculara erişilemiyor ve Sayfa ${page} henüz cihazınıza indirilmemiş. İnternete bağlandığınızda üstteki <strong>"Tüm 604 Sayfayı İndir"</strong> düğmesine basarak tüm Kur'an'ı cihazınıza kaydedebilirsiniz.</p>
+        <div class="error-actions">
+          <button class="btn-primary" onclick="loadMushafPage(${page})">Tekrar Dene</button>
+          <button class="btn-accent" onclick="showOfflineFatihaSample()">Örnek Sayfa Göster (Fâtiha)</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function prefetchNextPage(nextPage) {
+    if (nextPage > 604 || cachedPageNumbers.has(nextPage) || !navigator.onLine) return;
+    try {
+      const data = await fetchPageFromNetwork(nextPage);
+      if (data) {
+        pageCache[nextPage] = data;
+        await savePageToIDB(nextPage, {
+          ayahs: data.ayahs,
+          source: "Çevrimdışı IndexedDB (Yerel Cihaz Belleği)"
+        });
+      }
+    } catch (e) {}
+  }
+
+  function extractPageFromStaticCdn(page, cache) {
+    let targetSurah = SURAHS[0];
+    for (let i = 0; i < SURAHS.length; i++) {
+      if (SURAHS[i][2] <= page) targetSurah = SURAHS[i];
+      else break;
+    }
+    const surahObj = cache.arJson.find(s => s.id === targetSurah[0]);
+    if (!surahObj) return null;
+
+    const mealMap = {};
+    if (cache.mealJson && Array.isArray(cache.mealJson.quran)) {
+      cache.mealJson.quran.forEach(item => {
+        if (item.chapter === targetSurah[0]) mealMap[item.verse] = item.text;
+      });
+    }
+
+    return {
+      source: "jsDelivr Statik CDN (Önbelleğe Kaydedildi)",
+      ayahs: surahObj.verses.slice(0, 15).map(v => ({
+        surahNum: targetSurah[0],
+        surahName: getTurkishSurahName(targetSurah[0]),
+        numInSurah: v.id,
+        arabic: v.text,
+        translit: arabicToTurkishFallback(v.text),
+        meal: mealMap[v.id] || ""
+      }))
+    };
+  }
+
+  function showOfflineFatihaSample() {
+    renderMushafContent(1, OFFLINE_FATIHA);
+  }
+
+  function getTurkishSurahName(num) {
+    const found = SURAHS.find(s => s[0] === num);
+    return found ? `${found[1]} Suresi` : `${num}. Sure`;
+  }
+
+  async function fetchWithTimeout(url, ms) {
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), ms);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      clearTimeout(id);
+      return response;
+    } catch (err) {
+      clearTimeout(id);
+      throw err;
+    }
+  }
+
+  function renderMushafContent(page, data) {
+    const bodyEl = document.getElementById('mushafBody');
+    document.getElementById('dataSourceLabel').textContent = `Kaynak: ${data.source}`;
+    currentRenderedAyahs = data.ayahs || [];
+
+    if (currentRenderedAyahs.length > 0) {
+      const uniqueSurahs = [...new Set(currentRenderedAyahs.map(a => a.surahName))];
+      document.getElementById('readerSurahLabel').textContent = uniqueSurahs.join(' / ');
+    }
+
+    const isClassicFlow = !state.showTranslit && !state.showMeal;
+    let html = '';
+
+    if (isClassicFlow) {
+      html += `<div class="mushaf-classic-flow">`;
+      currentRenderedAyahs.forEach((a, idx) => {
+        if (a.numInSurah === 1) {
+          html += `</div><div class="surah-banner"><h2>${a.surahName}</h2></div>`;
+          if (a.surahNum !== 1 && a.surahNum !== 9) {
+            html += `<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+          }
+          html += `<div class="mushaf-classic-flow">`;
+        }
+        html += `<span id="ayah-item-${idx}" class="classic-ayah-span" onclick="playSingleAyah(${idx})" title="Bu ayetten dinle">${a.arabic} <span class="ayah-number-ornament">﴿${a.numInSurah}﴾</span></span> `;
+      });
+      html += `</div>`;
+    } else {
+      currentRenderedAyahs.forEach((a, idx) => {
+        if (a.numInSurah === 1) {
+          html += `<div class="surah-banner"><h2>${a.surahName}</h2></div>`;
+          if (a.surahNum !== 1 && a.surahNum !== 9) {
+            html += `<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+          }
+        }
+        html += `
+          <div class="ayah-block" id="ayah-item-${idx}">
+            <div class="ayah-top-row">
+              <button class="play-ayah-btn" onclick="playSingleAyah(${idx})" title="Bu ayeti dinle">&#9654; Dinle</button>
+              <div class="ayah-arabic">${a.arabic} <span class="ayah-number-ornament">﴿${a.numInSurah}﴾</span></div>
+            </div>
+            ${state.showTranslit ? `<div class="ayah-translit"><span class="ayah-num-tag">[${a.surahNum}:${a.numInSurah}]</span> ${a.translit}</div>` : ''}
+            ${state.showMeal && a.meal ? `<div class="ayah-translation">${!state.showTranslit ? `<span class="ayah-num-tag">[${a.surahNum}:${a.numInSurah}]</span>` : ''}${a.meal}</div>` : ''}
+          </div>
+        `;
+      });
+    }
+
+    bodyEl.innerHTML = html;
+  }
+
+  init();
+</script>
+</body>
+</html>
